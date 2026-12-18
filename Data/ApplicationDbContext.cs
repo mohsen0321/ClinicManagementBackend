@@ -16,6 +16,9 @@ namespace clinicsystembackend.Data
         public DbSet<Specialty> Specialties { get; set; }
         public DbSet<DoctorWorkingHour> DoctorWorkingHours { get; set; }
         public DbSet<Appointment> Appointments { get; set; }
+        public DbSet<Prescription> Prescriptions { get; set; }
+        public DbSet<PrescriptionItem> PrescriptionItems { get; set; }
+
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -50,6 +53,29 @@ namespace clinicsystembackend.Data
                 new Specialty { Id = 3, Name = "طب الأطفال", Description = "رعاية وصحة الأطفال منذ الولادة" },
                 new Specialty { Id = 4, Name = "الجلدية والتناسلية", Description = "علاج الأمراض الجلدية والعناية بالبشرة" }
             );
+
+            modelBuilder.Entity<Prescription>()
+                .HasIndex(p => p.AppointmentId)
+                .IsUnique();
+            // ضبط علاقات الروشتة لمنع التعارض في مسارات الحذف
+            modelBuilder.Entity<Prescription>()
+                .HasOne(p => p.Appointment)
+                .WithOne()
+                .HasForeignKey<Prescription>(p => p.AppointmentId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<Prescription>()
+                .HasOne(p => p.Patient)
+                .WithMany()
+                .HasForeignKey(p => p.PatientId)
+                .OnDelete(DeleteBehavior.Restrict); // يمنع تعارض الحذف
+
+            modelBuilder.Entity<Prescription>()
+                .HasOne(p => p.Doctor)
+                .WithMany()
+                .HasForeignKey(p => p.DoctorId)
+                .OnDelete(DeleteBehavior.Restrict); // يمنع تعارض الحذف
+
 
             modelBuilder.Entity<Clinic>().HasData(
                 new Clinic

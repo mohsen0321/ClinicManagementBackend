@@ -1,0 +1,9 @@
+@"
+bin/
+obj/
+*.user
+*.suo
+appsettings.json
+appsettings.*.json
+wwwroot/uploads/
+"@ | Out-File -FilePath .gitignore -Encoding utf8
